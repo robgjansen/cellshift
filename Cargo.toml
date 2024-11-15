@@ -1,0 +1,20 @@
+[package]
+name = "cellshift"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+anyhow = "1.0.75"
+clap = { version = "4.4.7", features = ["derive"] }
+clap-num = "1.1.1"
+env_logger = "0.10.0"
+gtt23 = { path = "../gtt23" }
+hdf5 = { version = "0.8.1", features = ["blosc"] }
+humantime = "2.1.0"
+indicatif = "0.17.7"
+log = "0.4.20"
+ndarray = "0.15.6"
+rand = "0.8.5"
+serde_json = "1.0.108"
+uuid = { version = "1.5.0", features = ["v4", "fast-rng"] }
+zstd = "0.13.0"
