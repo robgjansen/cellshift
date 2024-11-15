@@ -1,0 +1,76 @@
+#
+# Build like this:
+#   apptainer build cellshift.sif apptainer.def
+# Then run like this:
+#   apptainer shell --no-home --bind /net:/net cellshift.sif
+#
+Bootstrap: docker
+From: debian:bookworm-slim
+
+# Copy files into host, safer than the setup section.
+# https://docs.sylabs.io/guides/latest/user-guide/definition_files.html#files
+#%files
+#	sources.list /etc/apt/sources.list
+#	pip.conf /etc/pip.conf
+
+# Executed on host, outside of container, after base OS is installed
+# https://docs.sylabs.io/guides/latest/user-guide/definition_files.html#setup
+%setup
+	# Debian apt packages
+	echo "" > ${SINGULARITY_ROOTFS}/etc/apt/sources.list
+	echo "deb http://5540-nexus.chacs.nrl.navy.mil/repository/Debian12 bookworm main contrib non-free non-free-firmware" >> ${SINGULARITY_ROOTFS}/etc/apt/sources.list
+	echo "deb-src http://5540-nexus.chacs.nrl.navy.mil/repository/Debian12 bookworm main contrib non-free non-free-firmware" >> ${SINGULARITY_ROOTFS}/etc/apt/sources.list
+	echo "deb http://5540-nexus.chacs.nrl.navy.mil/repository/Debian12-security bookworm-security main" >> ${SINGULARITY_ROOTFS}/etc/apt/sources.list
+	echo "deb-src http://5540-nexus.chacs.nrl.navy.mil/repository/Debian12-security bookworm-security main" >> ${SINGULARITY_ROOTFS}/etc/apt/sources.list
+	echo "deb http://5540-nexus.chacs.nrl.navy.mil/repository/Debian12 bookworm-updates main contrib non-free non-free-firmware" >> ${SINGULARITY_ROOTFS}/etc/apt/sources.list
+	echo "deb-src http://5540-nexus.chacs.nrl.navy.mil/repository/Debian12 bookworm-updates main contrib non-free non-free-firmware" >> ${SINGULARITY_ROOTFS}/etc/apt/sources.list
+
+	# Python pip packages
+	echo "" > ${SINGULARITY_ROOTFS}/etc/pip.conf
+	echo "[global]" >> ${SINGULARITY_ROOTFS}/etc/pip.conf
+	echo "index = http://5540-nexus.chacs.nrl.navy.mil/repository/pypi-proxy/pypi" >> ${SINGULARITY_ROOTFS}/etc/pip.conf
+	echo "index-url = http://5540-nexus.chacs.nrl.navy.mil/repository/pypi-proxy/simple" >> ${SINGULARITY_ROOTFS}/etc/pip.conf
+	echo "trusted-host = 5540-nexus.chacs.nrl.navy.mil" >> ${SINGULARITY_ROOTFS}/etc/pip.conf
+
+	# If you need other sources, you can clone here
+    git clone --depth=1 -b main ssh://git@5540-bitbucket.chacs.nrl.navy.mil:7999/rgj/gtt23.git ${SINGULARITY_ROOTFS}/opt/src/gtt23
+    git clone --depth=1 -b main ssh://git@5540-bitbucket.chacs.nrl.navy.mil:7999/rgj/cellshift.git ${SINGULARITY_ROOTFS}/opt/src/cellshift
+
+# Install software
+# https://docs.sylabs.io/guides/latest/user-guide/definition_files.html#post
+%post
+	export LC_ALL=C
+	export DEBIAN_FRONTEND=noninteractive
+
+	# grabs NRL apt packages
+	apt update
+
+	# standard packages
+	apt install -y tasksel dialog progress
+    tasksel install standard
+
+	# build tools
+    #apt install -y build-essential tar
+	#apt install -y cmake libglib2.0-dev libigraph-dev
+
+    # others
+	apt install -y clang curl cmake libhdf5-dev
+
+	# cleanup
+	apt clean
+
+    # build my tools
+    cd /opt/src
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs --output rustup-init.sh
+    sh rustup-init.sh -y
+    export PATH="${HOME}/.cargo/bin:/opt/bin:${PATH}"
+    cargo install --root /opt/ --path cellshift
+
+# This is the runtime environment, not the build environment
+# https://docs.sylabs.io/guides/latest/user-guide/definition_files.html#environment
+%environment
+	export LC_ALL=C
+    export PATH="${HOME}/.cargo/bin:/opt/bin:${PATH}"
+
+%runscript
+	/bin/bash
