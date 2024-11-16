@@ -48,10 +48,10 @@ fn main() -> anyhow::Result<()> {
         }
     };
 
-    if let Err(e) = result {
+    if let Err(e) = &result {
         log::error!("Error occurred: {}", e);
         log::error!("Caused by: {}", e.root_cause());
     }
     log::info!("Returning cleanly from main");
-    Ok(())
+    result
 }
