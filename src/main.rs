@@ -42,9 +42,9 @@ fn main() -> anyhow::Result<()> {
             log::info!("Running merge subcommand");
             merge::run_merge(&args)
         }
-        Commands::WriteIndex(args) => {
-            log::info!("Running write-index subcommand");
-            index::run_write_index(&args)
+        Commands::Index(args) => {
+            log::info!("Running index subcommand");
+            index::run_index(&args)
         }
     };
 

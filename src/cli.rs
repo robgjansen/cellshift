@@ -34,7 +34,7 @@ pub enum Commands {
     /// Merge multiple cell-shifted databases into a new database
     Merge(MergeArgs),
     /// Write an index into a cell-shifted database
-    WriteIndex(WriteIndexArgs),
+    Index(IndexArgs),
 }
 
 #[derive(Args)]
@@ -67,7 +67,7 @@ pub struct MergeArgs {
 }
 
 #[derive(Args)]
-pub struct WriteIndexArgs {
+pub struct IndexArgs {
     /// Input path to a CellShift HDF5 database file into which we will write the index
     #[arg(value_name = "DB_PATH", required = true)]
     pub input: PathBuf,
