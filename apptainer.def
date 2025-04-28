@@ -16,48 +16,50 @@ From: debian:bookworm-slim
 # Executed on host, outside of container, after base OS is installed
 # https://docs.sylabs.io/guides/latest/user-guide/definition_files.html#setup
 %setup
-	# Debian apt packages
-	echo "" > ${SINGULARITY_ROOTFS}/etc/apt/sources.list
-	echo "deb http://5540-nexus.chacs.nrl.navy.mil/repository/Debian12 bookworm main contrib non-free non-free-firmware" >> ${SINGULARITY_ROOTFS}/etc/apt/sources.list
-	echo "deb-src http://5540-nexus.chacs.nrl.navy.mil/repository/Debian12 bookworm main contrib non-free non-free-firmware" >> ${SINGULARITY_ROOTFS}/etc/apt/sources.list
-	echo "deb http://5540-nexus.chacs.nrl.navy.mil/repository/Debian12-security bookworm-security main" >> ${SINGULARITY_ROOTFS}/etc/apt/sources.list
-	echo "deb-src http://5540-nexus.chacs.nrl.navy.mil/repository/Debian12-security bookworm-security main" >> ${SINGULARITY_ROOTFS}/etc/apt/sources.list
-	echo "deb http://5540-nexus.chacs.nrl.navy.mil/repository/Debian12 bookworm-updates main contrib non-free non-free-firmware" >> ${SINGULARITY_ROOTFS}/etc/apt/sources.list
-	echo "deb-src http://5540-nexus.chacs.nrl.navy.mil/repository/Debian12 bookworm-updates main contrib non-free non-free-firmware" >> ${SINGULARITY_ROOTFS}/etc/apt/sources.list
+    # Debian apt packages
+    echo "" > ${SINGULARITY_ROOTFS}/etc/apt/sources.list
+    echo "deb http://5540-nexus.chacs.nrl.navy.mil/repository/Debian12 bookworm main contrib non-free non-free-firmware" >> ${SINGULARITY_ROOTFS}/etc/apt/sources.list
+    echo "deb-src http://5540-nexus.chacs.nrl.navy.mil/repository/Debian12 bookworm main contrib non-free non-free-firmware" >> ${SINGULARITY_ROOTFS}/etc/apt/sources.list
+    echo "deb http://5540-nexus.chacs.nrl.navy.mil/repository/Debian12-security bookworm-security main" >> ${SINGULARITY_ROOTFS}/etc/apt/sources.list
+    echo "deb-src http://5540-nexus.chacs.nrl.navy.mil/repository/Debian12-security bookworm-security main" >> ${SINGULARITY_ROOTFS}/etc/apt/sources.list
+    echo "deb http://5540-nexus.chacs.nrl.navy.mil/repository/Debian12 bookworm-updates main contrib non-free non-free-firmware" >> ${SINGULARITY_ROOTFS}/etc/apt/sources.list
+    echo "deb-src http://5540-nexus.chacs.nrl.navy.mil/repository/Debian12 bookworm-updates main contrib non-free non-free-firmware" >> ${SINGULARITY_ROOTFS}/etc/apt/sources.list
 
-	# Python pip packages
-	echo "" > ${SINGULARITY_ROOTFS}/etc/pip.conf
-	echo "[global]" >> ${SINGULARITY_ROOTFS}/etc/pip.conf
-	echo "index = http://5540-nexus.chacs.nrl.navy.mil/repository/pypi-proxy/pypi" >> ${SINGULARITY_ROOTFS}/etc/pip.conf
-	echo "index-url = http://5540-nexus.chacs.nrl.navy.mil/repository/pypi-proxy/simple" >> ${SINGULARITY_ROOTFS}/etc/pip.conf
-	echo "trusted-host = 5540-nexus.chacs.nrl.navy.mil" >> ${SINGULARITY_ROOTFS}/etc/pip.conf
+    # Python pip packages
+    echo "" > ${SINGULARITY_ROOTFS}/etc/pip.conf
+    echo "[global]" >> ${SINGULARITY_ROOTFS}/etc/pip.conf
+    echo "index = http://5540-nexus.chacs.nrl.navy.mil/repository/pypi-proxy/pypi" >> ${SINGULARITY_ROOTFS}/etc/pip.conf
+    echo "index-url = http://5540-nexus.chacs.nrl.navy.mil/repository/pypi-proxy/simple" >> ${SINGULARITY_ROOTFS}/etc/pip.conf
+    echo "trusted-host = 5540-nexus.chacs.nrl.navy.mil" >> ${SINGULARITY_ROOTFS}/etc/pip.conf
 
-	# If you need other sources, you can clone here
+    # If you need other sources, you can clone here
     git clone --depth=1 -b main ssh://git@5540-bitbucket.chacs.nrl.navy.mil:7999/rgj/gtt23.git ${SINGULARITY_ROOTFS}/opt/src/gtt23
     git clone --depth=1 -b main ssh://git@5540-bitbucket.chacs.nrl.navy.mil:7999/rgj/cellshift.git ${SINGULARITY_ROOTFS}/opt/src/cellshift
 
 # Install software
 # https://docs.sylabs.io/guides/latest/user-guide/definition_files.html#post
 %post
-	export LC_ALL=C
-	export DEBIAN_FRONTEND=noninteractive
+    export LC_ALL=C
+    export DEBIAN_FRONTEND=noninteractive
 
-	# grabs NRL apt packages
-	apt update
+    # grabs NRL apt packages
+    apt update
 
-	# standard packages
-	apt install -y tasksel dialog progress
+    # standard packages
+    apt install -y tasksel dialog progress
     tasksel install standard
 
-	# build tools
+    # build tools
     #apt install -y build-essential tar
-	#apt install -y cmake libglib2.0-dev libigraph-dev
+    #apt install -y cmake libglib2.0-dev libigraph-dev
 
-    # others
-	apt install -y clang curl cmake libhdf5-dev
+    # tools (cmake needed to build some Rust crates)
+    apt install -y clang curl cmake git xz-utils zstd
+    # for hdf5 support
+    apt install -y libhdf5-dev hdf5-filter-plugin hdf5-filter-plugin-blosc-serial
 
-	# cleanup
-	apt clean
+    # cleanup
+    apt clean
 
     # build my tools
     cd /opt/src
@@ -69,8 +71,8 @@ From: debian:bookworm-slim
 # This is the runtime environment, not the build environment
 # https://docs.sylabs.io/guides/latest/user-guide/definition_files.html#environment
 %environment
-	export LC_ALL=C
+    export LC_ALL=C
     export PATH="${HOME}/.cargo/bin:/opt/bin:${PATH}"
 
 %runscript
-	/bin/bash
+    /bin/bash
