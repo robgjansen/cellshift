@@ -1,15 +1,15 @@
-use std::collections::HashMap;
-use std::path::PathBuf;
+use std::{collections::HashMap, num::NonZeroUsize};
 
 use hdf5::{
     types::{FixedAscii, VarLenArray},
-    File, H5Type,
+    H5Type,
 };
-use ndarray::{self, Array1, ArrayView};
+use ndarray::{self, Array1};
 
 use gtt23::{AugmentedCircuit, CircuitIndex, IndexArrayEntry, IndexEntry};
 
-use crate::{cli::IndexArgs, util};
+use crate::data::write_index;
+use crate::{cli::IndexArgs, data::DatasetReader, util};
 
 pub fn run_index(args: &IndexArgs) -> anyhow::Result<()> {
     log::info!("Writing database index");
@@ -21,23 +21,19 @@ pub fn run_index(args: &IndexArgs) -> anyhow::Result<()> {
 
     // Read the entire dataset to compute the index.
     {
-        let file = File::open(&args.input)?;
-        let dataset = file.dataset("/circuits")?;
-        let size = dataset.size();
-        //let step = dataset.chunk().map_or(1_000, |v| *v.first().unwrap_or(&1_000));
-        let step = 1_000; // multiple of chunk size
+        let db: DatasetReader<AugmentedCircuit> = DatasetReader::new(&args.input)?;
 
-        let pb = util::pb_new(size, format!("Computing index"));
+        let step = 1_000; // multiple of chunk size
+        let slice_iter = db.iter(NonZeroUsize::new(step).unwrap(), None, None)?;
+        let n_circuits = slice_iter.total_size();
+
+        let pb = util::pb_new(n_circuits, format!("Computing index"));
+        pb.tick();
 
         // Read from dataset in batches for better performance.
-        for begin in (0..size).step_by(step) {
-            let end = std::cmp::min(begin + step, size);
-
-            let circuits: Array1<AugmentedCircuit> = dataset.read_slice(ndarray::s![begin..end])?;
-
-            for (i, circuit) in circuits.iter().enumerate() {
-                let index = (begin + i) as CircuitIndex;
-
+        let mut index: CircuitIndex = 0;
+        for slice in slice_iter {
+            for circuit in slice.iter() {
                 ci_uuid.entry(circuit.uuid).or_default().push(index);
                 ci_uuid_gtt23
                     .entry(circuit.uuid_gtt23)
@@ -48,13 +44,14 @@ pub fn run_index(args: &IndexArgs) -> anyhow::Result<()> {
                     .or_default()
                     .push(index);
                 ci_len.entry(circuit.len).or_default().push(index);
+                index = index.checked_add(1).unwrap();
             }
 
-            pb.inc((end - begin) as u64);
+            pb.inc(slice.len() as u64);
         }
 
         pb.finish();
-        file.close()?;
+        db.close()?;
     }
 
     // Write each index into the hdf5 database.
@@ -113,23 +110,4 @@ where
 
     pb.finish();
     Ok(index)
-}
-
-fn write_index<'d, A, T, D>(path: &PathBuf, name: &str, data: A) -> anyhow::Result<()>
-where
-    A: Into<ArrayView<'d, T, D>>,
-    T: H5Type,
-    D: ndarray::Dimension,
-{
-    let file = File::open_rw(path)?;
-
-    if let Ok(_) = file.dataset(name) {
-        // Note this unlinks but does not reclaim its storage space.
-        file.unlink(name)?;
-    }
-
-    file.new_dataset_builder().with_data(data).create(name)?;
-
-    file.close()?;
-    Ok(())
 }

@@ -1,20 +1,23 @@
 use cli::{Commands, LogLevel};
 use env_logger::{Builder, Target};
-use hdf5::filters::blosc_set_nthreads;
 use log::{self, LevelFilter};
 
 pub mod cli;
+pub mod data;
 mod index;
 mod merge;
-mod shift;
+pub mod rtt;
+pub mod shift;
+mod trace;
 pub mod util;
 
 fn main() -> anyhow::Result<()> {
-    blosc_set_nthreads(16);
+    hdf5::filters::blosc_set_nthreads(16);
 
     let cli = cli::parse_cli();
 
     let level = match &cli.log_level {
+        LogLevel::Debug => LevelFilter::Debug,
         LogLevel::Info => LevelFilter::Info,
         LogLevel::Warn => LevelFilter::Warn,
         LogLevel::Error => LevelFilter::Error,
@@ -34,17 +37,21 @@ fn main() -> anyhow::Result<()> {
     );
 
     let result = match cli.command {
-        Commands::Shift(args) => {
-            log::info!("Running shift subcommand");
-            shift::run_shift(&args)
+        Commands::Index(args) => {
+            log::info!("Running index subcommand");
+            index::run_index(&args)
         }
         Commands::Merge(args) => {
             log::info!("Running merge subcommand");
             merge::run_merge(&args)
         }
-        Commands::Index(args) => {
-            log::info!("Running index subcommand");
-            index::run_index(&args)
+        Commands::Morph(args) => {
+            log::info!("Running morph subcommand");
+            trace::run_tracemorph(&args)
+        }
+        Commands::Move(args) => {
+            log::info!("Running move subcommand");
+            trace::run_tracemove(&args)
         }
     };
 
