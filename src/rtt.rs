@@ -53,20 +53,6 @@ impl RttEstimator {
         self.rtt_min
     }
 
-    pub fn congestion(&self) -> Vec<TimeEstimate> {
-        let mut congestion = Vec::new();
-
-        if let Some(prop_delay) = self.propagation_delay() {
-            for rtt in self.rtts.iter() {
-                let mut cong = rtt.clone();
-                cong.time = rtt.time().sub(prop_delay);
-                congestion.push(cong);
-            }
-        }
-
-        congestion
-    }
-
     // Inefficiently obtains the RTT corresponding to any cell index.
     fn _rtt_at(&self, cell_index: usize) -> Option<f64> {
         self.iter_rtts().nth(cell_index).map(|est| est.time)

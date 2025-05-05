@@ -21,7 +21,7 @@ pub fn run_tracemove(args: &MoveArgs) -> anyhow::Result<()> {
             bail!("Unable to estimate propagation delay for circuit")
         };
 
-        Ok(vec![CellShift::new(&circuit, &estimator, 0)?.shift(
+        Ok(vec![CellShift::new(circuit, &estimator, 0)?.shift(
             args.position.destination,
             &estimator,
             prop_delay,
@@ -61,7 +61,7 @@ pub fn run_tracemorph(args: &MorphArgs) -> anyhow::Result<()> {
                 bail!("Unable to estimate propagation delay for circuit")
             };
 
-            let mut augmented = vec![CellShift::new(&circuit, &estimator, aug_index)?.shift(
+            let mut augmented = vec![CellShift::new(circuit, &estimator, aug_index)?.shift(
                 args.base.position.destination,
                 &estimator,
                 prop_delay,
@@ -72,7 +72,7 @@ pub fn run_tracemorph(args: &MorphArgs) -> anyhow::Result<()> {
             for (dst_prop_delay, dst_estimator) in targets.iter(args.aug_factor - 1, &mut rng)? {
                 assert!(aug_index < args.aug_factor);
 
-                let shifted = CellShift::new(&circuit, &estimator, aug_index)?.shift(
+                let shifted = CellShift::new(circuit, &estimator, aug_index)?.shift(
                     args.base.position.destination,
                     dst_estimator,
                     dst_prop_delay,
@@ -100,7 +100,7 @@ where
     let input: DatasetReader<Circuit> = DatasetReader::new(&io.input)?;
 
     // Handle the timeframe filter conversion if needed.
-    let filter_days = util::get_days_filter(&filter);
+    let filter_days = util::get_days_filter(filter);
 
     let slice_iter = input.iter(io.read_slice_len, filter.min_length, filter_days)?;
     let n_circuits = slice_iter.total_size();
@@ -110,7 +110,7 @@ where
         DatasetWriter::new(&io.output, n_circuits * (aug_factor as usize), io.compress)?;
 
     // Run cellshift over the dataset while incrementally reading and writing.
-    let pb = util::pb_new(n_circuits, format!("Processing circuits"));
+    let pb = util::pb_new(n_circuits, "Processing circuits".to_string());
     pb.tick();
 
     // Read each slice.
@@ -120,7 +120,7 @@ where
         let mut transduced: Vec<AugmentedCircuit> = Vec::new();
 
         for circuit in slice.iter() {
-            match process_circuit_f(&circuit) {
+            match process_circuit_f(circuit) {
                 Ok(mut shifted) => transduced.append(&mut shifted),
                 Err(e) => {
                     n_skipped += 1;
@@ -179,7 +179,10 @@ fn train_tracemorph(args: &MorphArgs) -> anyhow::Result<MorphTargets> {
 
     let slice_iter = input.iter(args.base.io.read_slice_len, filter_min_length, filter_days)?;
 
-    let pb = util::pb_new(slice_iter.total_size(), format!("Training morph targets"));
+    let pb = util::pb_new(
+        slice_iter.total_size(),
+        "Training morph targets".to_string(),
+    );
     pb.tick();
 
     let mut targets = MorphTargets::new();

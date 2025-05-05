@@ -57,7 +57,6 @@ impl<T: H5Type> DatasetReader<T> {
                 let days_indices = self.select_indices_with_days_filter(days)?;
                 len_indices
                     .intersection(&days_indices)
-                    .into_iter()
                     .map(|i| *i as usize)
                     .collect()
             } else if let Some(min_len) = min_len_filter {
@@ -282,7 +281,7 @@ where
 {
     let file = File::open_rw(file_path)?;
 
-    if let Ok(_) = file.dataset(name) {
+    if file.dataset(name).is_ok() {
         // Note this unlinks but does not reclaim its storage space.
         file.unlink(name)?;
     }

@@ -27,7 +27,7 @@ pub fn open_input_stream(path: &PathBuf) -> anyhow::Result<Box<dyn BufRead>> {
     Ok(data_stream)
 }
 
-pub fn days_from_weeks(weeks: &Vec<u8>) -> Vec<u8> {
+pub fn days_from_weeks(weeks: &[u8]) -> Vec<u8> {
     // GTT23 uses 1-indexing and represents days with a u8. So we match week 0
     // with day 0, but otherwise each day can be mapped to a single week.
     let mut days = vec![];
@@ -44,7 +44,7 @@ pub fn get_days_filter(filter: &FilterArgs) -> Option<Vec<u8>> {
     // Handle the timeframe filter conversion if needed.
     match filter.time_unit {
         TimeUnit::Day => filter.time_vals.clone(),
-        TimeUnit::Week => filter.time_vals.as_ref().map(|x| days_from_weeks(x)),
+        TimeUnit::Week => filter.time_vals.as_ref().map(|x| days_from_weeks(&x[..])),
     }
 }
 

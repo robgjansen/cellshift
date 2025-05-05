@@ -27,7 +27,7 @@ pub fn run_index(args: &IndexArgs) -> anyhow::Result<()> {
         let slice_iter = db.iter(NonZeroUsize::new(step).unwrap(), None, None)?;
         let n_circuits = slice_iter.total_size();
 
-        let pb = util::pb_new(n_circuits, format!("Computing index"));
+        let pb = util::pb_new(n_circuits, "Computing index".to_string());
         pb.tick();
 
         // Read from dataset in batches for better performance.

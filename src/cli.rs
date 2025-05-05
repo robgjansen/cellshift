@@ -1,4 +1,4 @@
-use std::{num::NonZeroUsize, path::PathBuf, u8};
+use std::{num::NonZeroUsize, path::PathBuf};
 
 use clap::{Args, Parser, Subcommand, ValueEnum};
 

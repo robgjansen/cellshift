@@ -27,7 +27,7 @@ pub fn run_merge(args: &MergeArgs) -> anyhow::Result<()> {
         DatasetWriter::new(&args.output, n_tot_circs, args.compress)?;
 
     // Track progress.
-    let pb = util::pb_new(n_tot_circs, format!("Copying circuits"));
+    let pb = util::pb_new(n_tot_circs, "Copying circuits".to_string());
     pb.tick();
 
     // Read/Write in chunks for better performance and progress updates.
@@ -37,7 +37,7 @@ pub fn run_merge(args: &MergeArgs) -> anyhow::Result<()> {
     for path in &args.databases {
         log::info!("Starting to merge circuits from {path:?}");
 
-        let db: DatasetReader<AugmentedCircuit> = DatasetReader::new(&path)?;
+        let db: DatasetReader<AugmentedCircuit> = DatasetReader::new(path)?;
 
         for slice in db.iter(args.rw_slice_len, None, None)? {
             tot_read += slice.len();
