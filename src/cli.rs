@@ -31,7 +31,7 @@ pub enum DestinationPosition {
 
 #[derive(Parser)]
 #[command(author, version, about, long_about = None)]
-/// Transduce and augment cell traces from the GTT23 dataset.
+/// Transduce and augment Tor cell traces in the GTT23::Circuit format.
 pub struct Cli {
     /// The level at which to filter log messages.
     #[arg(
