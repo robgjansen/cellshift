@@ -1,14 +1,14 @@
 [package]
 name = "cellshift"
 version = "0.1.0"
-edition = "2021"
+edition = "2024"
 
 [dependencies]
 anyhow = "1.0.0"
 clap = { version = "4.5.0", features = ["derive"] }
 clap-num = "1.2.0"
 env_logger = "0.11.0"
-gtt23 = { path = "../gtt23" }
+gtt23 = { git = "https://github.com/robgjansen/gtt23.git", version = "0.1.0" }
 hdf5 = { package = "hdf5-metno", version = "0.10.0", features = ["blosc-zstd"] }
 humantime = "2.2.0"
 indicatif = "0.17.0"

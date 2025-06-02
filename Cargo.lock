@@ -257,6 +257,7 @@ dependencies = [
 [[package]]
 name = "gtt23"
 version = "0.1.0"
+source = "git+https://github.com/robgjansen/gtt23.git#1945f3007dcce5ca38b428688c11ba7eb467e008"
 dependencies = [
  "hdf5-metno",
 ]
