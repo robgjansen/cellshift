@@ -74,13 +74,13 @@ Then, you can then train WF classifiers on `gtt23_week1_entry_augmented.hdf5` an
 
 ## More information
 
-You can learn more about how Cellshift works in our academic research paper:
+You can learn more about how CellShift works in our academic research paper:
 
 > CellShift: RTT-Aware Trace Transduction for Real-World Website Fingerprinting  
 > by Rob Jansen  
 > in the Network and Distributed System Security Symposium, 2026.
 
-If you find Cellshift useful, please cite our paper:
+If you find CellShift useful, please cite our paper:
 
 ```bibtex
 @inproceedings{cellshift-ndss2026,
