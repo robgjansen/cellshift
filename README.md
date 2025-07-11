@@ -3,9 +3,15 @@
 A utility to transduce Tor cell traces observed in the exit relay position
 into traces that represent observation from a different vantage point.
 
+> [!WARNING]
+> The state of this code is `experimental` and offered without any promise of
+> support. Use at your own risk.
+
+## What is this?
+
 CellShift can be used to transduce exit traces to entry traces, and can improve
 our evaluation of real-world website fingerprinting when applied to the GTT23
-cell trace dataset.
+dataset of cell traces collected from real-world Tor exit relays.
 
 ## What is GT23?
 
@@ -19,20 +25,68 @@ https://doi.org/10.5281/zenodo.10620519
  
 ## How to use CellShift
 
+Dependencies (tested on `debian:bookworm-slim`)
+
+    # baseline tools (cmake is needed to build some Rust crates)
+    apt install -y clang curl cmake git xz-utils zstd
+    # hdf5 support
+    apt install -y libhdf5-dev hdf5-filter-plugin hdf5-filter-plugin-blosc-serial
+    # Rust build tools
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+
 Easy install
 
-    cargo install --git TODO
+    cargo install --git https://github.com/robgjansen/cellshift.git
 
-Run `TraceMove` to produce testing traces
+Or if you prefer to use [Apptainer](https://apptainer.org)
 
-    TODO
+    apptainer build cellshift.sif apptainer.def
+    apptainer shell --no-home cellshift.sif
 
-Run `TraceMorph` to produce augmented training traces
+Run `TraceMorph` to produce 10x augmented training traces from GTT23 week 1 exit traces with >= 1000 cells
 
-    TODO
+    cellshift morph --help
+    cellshift morph \
+        --time-unit week \
+        --time-vals 1 \
+        --min-length 1000 \
+        --seed 654321 \
+        gtt23.hdf5 \
+        gtt23_week1_entry_augmented10.hdf5 \
+        10
 
+> [!TIP]
+> Cell trace datasets can consume _a lot_ of storage space. If you are low on
+> space, use the `--compress` option to reduce storage cost at the expense of
+> much greater processing times.
+
+Run `TraceMove` to produce testing entry traces from GTT23 weeks 2-6 exit traces with >= 1000 cells
+
+    cellshift move --help
+    cellshift move \
+        --time-unit week \
+        --time-vals 2,3,4,5,6 \
+        --min-length 1000 \
+        gtt23.hdf5 \
+        gtt23_weeks23456_entry.hdf5
+
+Then, you can then train WF classifiers on `gtt23_week1_entry_augmented.hdf5` and test on `gtt23_weeks23456_entry.hdf5`.
 
 ## More information
 
-TODO: add paper title, citation, etc.
+You can learn more about how Cellshift works in our academic research paper:
 
+> CellShift: RTT-Aware Trace Transduction for Real-World Website Fingerprinting  
+> by Rob Jansen  
+> in the Network and Distributed System Security Symposium, 2026.
+
+If you find Cellshift useful, please cite our paper:
+
+```bibtex
+@inproceedings{cellshift-ndss2026,
+  title = {CellShift: RTT-Aware Trace Transduction for Real-World Website Fingerprinting},
+  author = {Rob Jansen},
+  booktitle = {Network and Distributed System Security Symposium},
+  year = {2026},
+}
+```

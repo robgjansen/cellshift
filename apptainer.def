@@ -2,39 +2,10 @@
 # Build like this:
 #   apptainer build cellshift.sif apptainer.def
 # Then run like this:
-#   apptainer shell --no-home --bind /net:/net cellshift.sif
+#   apptainer shell --no-home cellshift.sif
 #
 Bootstrap: docker
 From: debian:bookworm-slim
-
-# Copy files into host, safer than the setup section.
-# https://docs.sylabs.io/guides/latest/user-guide/definition_files.html#files
-#%files
-#	sources.list /etc/apt/sources.list
-#	pip.conf /etc/pip.conf
-
-# Executed on host, outside of container, after base OS is installed
-# https://docs.sylabs.io/guides/latest/user-guide/definition_files.html#setup
-%setup
-    # Debian apt packages
-    echo "" > ${SINGULARITY_ROOTFS}/etc/apt/sources.list
-    echo "deb http://5540-nexus.chacs.nrl.navy.mil/repository/Debian12 bookworm main contrib non-free non-free-firmware" >> ${SINGULARITY_ROOTFS}/etc/apt/sources.list
-    echo "deb-src http://5540-nexus.chacs.nrl.navy.mil/repository/Debian12 bookworm main contrib non-free non-free-firmware" >> ${SINGULARITY_ROOTFS}/etc/apt/sources.list
-    echo "deb http://5540-nexus.chacs.nrl.navy.mil/repository/Debian12-security bookworm-security main" >> ${SINGULARITY_ROOTFS}/etc/apt/sources.list
-    echo "deb-src http://5540-nexus.chacs.nrl.navy.mil/repository/Debian12-security bookworm-security main" >> ${SINGULARITY_ROOTFS}/etc/apt/sources.list
-    echo "deb http://5540-nexus.chacs.nrl.navy.mil/repository/Debian12 bookworm-updates main contrib non-free non-free-firmware" >> ${SINGULARITY_ROOTFS}/etc/apt/sources.list
-    echo "deb-src http://5540-nexus.chacs.nrl.navy.mil/repository/Debian12 bookworm-updates main contrib non-free non-free-firmware" >> ${SINGULARITY_ROOTFS}/etc/apt/sources.list
-
-    # Python pip packages
-    echo "" > ${SINGULARITY_ROOTFS}/etc/pip.conf
-    echo "[global]" >> ${SINGULARITY_ROOTFS}/etc/pip.conf
-    echo "index = http://5540-nexus.chacs.nrl.navy.mil/repository/pypi-proxy/pypi" >> ${SINGULARITY_ROOTFS}/etc/pip.conf
-    echo "index-url = http://5540-nexus.chacs.nrl.navy.mil/repository/pypi-proxy/simple" >> ${SINGULARITY_ROOTFS}/etc/pip.conf
-    echo "trusted-host = 5540-nexus.chacs.nrl.navy.mil" >> ${SINGULARITY_ROOTFS}/etc/pip.conf
-
-    # If you need other sources, you can clone here
-    git clone --depth=1 -b main ssh://git@5540-bitbucket.chacs.nrl.navy.mil:7999/rgj/gtt23.git ${SINGULARITY_ROOTFS}/opt/src/gtt23
-    git clone --depth=1 -b main ssh://git@5540-bitbucket.chacs.nrl.navy.mil:7999/rgj/cellshift.git ${SINGULARITY_ROOTFS}/opt/src/cellshift
 
 # Install software
 # https://docs.sylabs.io/guides/latest/user-guide/definition_files.html#post
@@ -42,31 +13,29 @@ From: debian:bookworm-slim
     export LC_ALL=C
     export DEBIAN_FRONTEND=noninteractive
 
-    # grabs NRL apt packages
+    # refresh apt
     apt update
 
     # standard packages
     apt install -y tasksel dialog progress
     tasksel install standard
 
-    # build tools
-    #apt install -y build-essential tar
-    #apt install -y cmake libglib2.0-dev libigraph-dev
-
-    # tools (cmake needed to build some Rust crates)
+    # baseline tools (cmake is needed to build some Rust crates)
     apt install -y clang curl cmake git xz-utils zstd
+
     # for hdf5 support
     apt install -y libhdf5-dev hdf5-filter-plugin hdf5-filter-plugin-blosc-serial
 
     # cleanup
     apt clean
 
-    # build my tools
-    cd /opt/src
+    # install rust
     curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs --output rustup-init.sh
     sh rustup-init.sh -y
     export PATH="${HOME}/.cargo/bin:/opt/bin:${PATH}"
-    cargo install --root /opt/ --path cellshift
+
+    # install cellshift
+    cargo install --root /opt/ --git https://github.com/robgjansen/cellshift.git
 
 # This is the runtime environment, not the build environment
 # https://docs.sylabs.io/guides/latest/user-guide/definition_files.html#environment
