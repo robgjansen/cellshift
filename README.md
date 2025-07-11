@@ -23,7 +23,7 @@ and defenses.
 The dataset is available here:
 https://doi.org/10.5281/zenodo.10620519
  
-## How to use CellShift
+## How to install CellShift
 
 Dependencies (tested on `debian:bookworm-slim`)
 
@@ -43,6 +43,13 @@ Or if you prefer to use [Apptainer](https://apptainer.org)
     apptainer build cellshift.sif apptainer.def
     apptainer shell --no-home cellshift.sif
 
+## How to use CellShift
+
+> [!TIP]
+> Cell trace datasets can consume _a lot_ of storage space. If you are low on
+> space, use the `--compress` option to reduce storage cost at the expense of
+> much greater processing times.
+
 Run `TraceMorph` to produce 10x augmented training traces from GTT23 week 1 exit traces with >= 1000 cells
 
     cellshift morph --help
@@ -54,11 +61,6 @@ Run `TraceMorph` to produce 10x augmented training traces from GTT23 week 1 exit
         gtt23.hdf5 \
         gtt23_week1_entry_augmented10.hdf5 \
         10
-
-> [!TIP]
-> Cell trace datasets can consume _a lot_ of storage space. If you are low on
-> space, use the `--compress` option to reduce storage cost at the expense of
-> much greater processing times.
 
 Run `TraceMove` to produce testing entry traces from GTT23 weeks 2-6 exit traces with >= 1000 cells
 
