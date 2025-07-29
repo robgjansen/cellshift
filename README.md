@@ -74,6 +74,16 @@ Run `TraceMove` to produce testing entry traces from GTT23 weeks 2-6 exit traces
 
 Then, you can then train WF classifiers on `gtt23_week1_entry_augmented.hdf5` and test on `gtt23_weeks23456_entry.hdf5`.
 
+## Creating your own cell trace transducers or augmenters
+
+To create your own transduction or augmentation methods using CellShift, add
+cellshift as a dependency in your Rust project:
+
+    cargo add --git https://github.com/robgjansen/cellshift.git cellshift
+
+That will give you access to CellShift's core RTT estimation and shifting
+functions (in the `src/lib` subdirectory).
+
 ## More information
 
 You can learn more about how CellShift works in our academic research paper:
