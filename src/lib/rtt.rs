@@ -2,7 +2,8 @@ use std::{collections::VecDeque, ops::Sub};
 
 use gtt23::{Cell, Direction, RelayCommand};
 
-use crate::{cli::SourcePosition, util};
+use crate::SourcePosition;
+
 #[derive(Clone)]
 pub struct RttEstimator {
     /// The position from which the trace was observed.
@@ -155,7 +156,7 @@ impl PartialRttEstimate {
 
     fn into_rtt_estimate(self, end: f64, cell_index: usize) -> TimeEstimate {
         // Cell timestamps only have microsec resolution.
-        let rtt = util::round_micro_res(end - self.begin);
+        let rtt = crate::round_micro_res(end - self.begin);
         assert!(rtt > 0.0);
         TimeEstimate::new(rtt, cell_index)
     }
@@ -293,7 +294,7 @@ impl CellTimingMeasurements {
 
 #[cfg(test)]
 mod tests {
-    use crate::util::tests::CircuitBuilder;
+    use crate::tests::CircuitBuilder;
 
     use super::*;
 

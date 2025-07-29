@@ -1,8 +1,8 @@
 use gtt23::AugmentedCircuit;
+use cellshift::data::{DatasetReader, DatasetWriter};
 
 use crate::{
     cli::MergeArgs,
-    data::{DatasetReader, DatasetWriter},
     util,
 };
 

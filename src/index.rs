@@ -8,8 +8,8 @@ use ndarray::{self, Array1};
 
 use gtt23::{AugmentedCircuit, CircuitIndex, IndexArrayEntry, IndexEntry};
 
-use crate::data::write_index;
-use crate::{cli::IndexArgs, data::DatasetReader, util};
+use cellshift::data::{write_index, DatasetReader};
+use crate::{cli::IndexArgs, util};
 
 pub fn run_index(args: &IndexArgs) -> anyhow::Result<()> {
     log::info!("Writing database index");

@@ -1,13 +1,14 @@
 use anyhow::{bail, Context};
+use cellshift::data::{DatasetReader, DatasetWriter};
+use cellshift::rtt::RttEstimator;
+use cellshift::shift::CellShift;
+use cellshift::SourcePosition;
 use gtt23::{AugmentedCircuit, Circuit};
 use rand::seq::IndexedRandom;
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 
-use crate::cli::{FilterArgs, IoArgs, MorphArgs, MoveArgs, SourcePosition};
-use crate::data::{DatasetReader, DatasetWriter};
-use crate::rtt::RttEstimator;
-use crate::shift::CellShift;
+use crate::cli::{FilterArgs, IoArgs, MorphArgs, MoveArgs};
 use crate::util;
 
 pub fn run_tracemove(args: &MoveArgs) -> anyhow::Result<()> {

@@ -1,5 +1,6 @@
 use std::{num::NonZeroUsize, path::PathBuf};
 
+use cellshift::{DestinationPosition, SourcePosition, TimeUnit};
 use clap::{Args, Parser, Subcommand, ValueEnum};
 
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, ValueEnum)]
@@ -9,24 +10,6 @@ pub enum LogLevel {
     Warn,
     Error,
     Off,
-}
-
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, ValueEnum)]
-pub enum TimeUnit {
-    Day,
-    Week,
-}
-
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, ValueEnum)]
-pub enum SourcePosition {
-    Client,
-    Exit,
-}
-
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, ValueEnum)]
-pub enum DestinationPosition {
-    ISP,
-    Entry,
 }
 
 #[derive(Parser)]

@@ -3,9 +3,8 @@ use uuid::Uuid;
 
 use gtt23::{AugmentedCircuit, Circuit, Direction};
 
-use crate::cli::{DestinationPosition, SourcePosition};
+use crate::{DestinationPosition, SourcePosition};
 use crate::rtt::RttEstimator;
-use crate::util;
 
 pub struct CellShift<'a> {
     /// The new shifted circuit.
@@ -172,7 +171,7 @@ impl<'a> CellShift<'a> {
 
     fn next_inward_time(&mut self, time: f64) -> f64 {
         // Must be positive and in order, with a max resolution of microseconds.
-        let new_time = util::round_micro_res(time)
+        let new_time = crate::round_micro_res(time)
             .max(0.000001)
             .max(self.prev_time_inward);
         self.prev_time_inward = new_time;
@@ -181,7 +180,7 @@ impl<'a> CellShift<'a> {
 
     fn next_outward_time(&mut self, time: f64) -> f64 {
         // Must be positive and in order, with a max resolution of microseconds.
-        let new_time = util::round_micro_res(time)
+        let new_time = crate::round_micro_res(time)
             .max(0.000001)
             .max(self.prev_time_outward);
         self.prev_time_outward = new_time;
@@ -198,7 +197,7 @@ fn latency(rtt: f64, num_hops: f64) -> f64 {
 mod tests {
     use gtt23::RelayCommand;
 
-    use crate::{cli::SourcePosition, util::tests::CircuitBuilder};
+    use crate::{SourcePosition, tests::CircuitBuilder};
 
     use super::*;
 
