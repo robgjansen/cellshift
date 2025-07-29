@@ -1,15 +1,15 @@
 use std::{collections::HashMap, num::NonZeroUsize};
 
 use hdf5::{
-    types::{FixedAscii, VarLenArray},
     H5Type,
+    types::{FixedAscii, VarLenArray},
 };
 use ndarray::{self, Array1};
 
 use gtt23::{AugmentedCircuit, CircuitIndex, IndexArrayEntry, IndexEntry};
 
-use cellshift::data::{write_index, DatasetReader};
 use crate::{cli::IndexArgs, util};
+use cellshift::data::{DatasetReader, write_index};
 
 pub fn run_index(args: &IndexArgs) -> anyhow::Result<()> {
     log::info!("Writing database index");

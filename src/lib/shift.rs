@@ -1,10 +1,10 @@
-use anyhow::{bail, Context};
+use anyhow::{Context, bail};
 use uuid::Uuid;
 
 use gtt23::{AugmentedCircuit, Circuit, Direction};
 
-use crate::{DestinationPosition, SourcePosition};
 use crate::rtt::RttEstimator;
+use crate::{DestinationPosition, SourcePosition};
 
 pub struct CellShift<'a> {
     /// The new shifted circuit.

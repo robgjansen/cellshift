@@ -1,8 +1,8 @@
-use anyhow::{bail, Context};
+use anyhow::{Context, bail};
+use cellshift::SourcePosition;
 use cellshift::data::{DatasetReader, DatasetWriter};
 use cellshift::rtt::RttEstimator;
 use cellshift::shift::CellShift;
-use cellshift::SourcePosition;
 use gtt23::{AugmentedCircuit, Circuit};
 use rand::seq::IndexedRandom;
 use rand::{Rng, SeedableRng};

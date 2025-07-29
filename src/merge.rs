@@ -1,10 +1,7 @@
-use gtt23::AugmentedCircuit;
 use cellshift::data::{DatasetReader, DatasetWriter};
+use gtt23::AugmentedCircuit;
 
-use crate::{
-    cli::MergeArgs,
-    util,
-};
+use crate::{cli::MergeArgs, util};
 
 pub fn run_merge(args: &MergeArgs) -> anyhow::Result<()> {
     log::info!("Merging databases");

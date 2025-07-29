@@ -4,8 +4,8 @@ use std::path::PathBuf;
 use indicatif::{ProgressBar, ProgressStyle};
 use zstd::stream::read::Decoder;
 
-use cellshift::TimeUnit;
 use crate::cli::FilterArgs;
+use cellshift::TimeUnit;
 
 pub fn open_input_stream(path: &PathBuf) -> anyhow::Result<Box<dyn BufRead>> {
     // Open the file in read-only mode with buffer.
