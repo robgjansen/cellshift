@@ -35,6 +35,12 @@ pub mod tests {
         cur_time: f64,
     }
 
+    impl Default for CircuitBuilder {
+        fn default() -> Self {
+            Self::new()
+        }
+    }
+
     impl CircuitBuilder {
         pub fn new() -> Self {
             Self {

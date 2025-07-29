@@ -68,19 +68,19 @@ pub mod tests {
 
     #[test]
     fn week_to_day_conversion() {
-        assert_eq!(days_from_weeks(&vec![0]), vec![0]);
-        assert_eq!(days_from_weeks(&vec![1]), vec![1, 2, 3, 4, 5, 6, 7]);
-        assert_eq!(days_from_weeks(&vec![1, 1]), vec![1, 2, 3, 4, 5, 6, 7]);
-        assert_eq!(days_from_weeks(&vec![0, 1]), vec![0, 1, 2, 3, 4, 5, 6, 7]);
-        assert_eq!(days_from_weeks(&vec![2]), vec![8, 9, 10, 11, 12, 13, 14]);
+        assert_eq!(days_from_weeks(&[0]), vec![0]);
+        assert_eq!(days_from_weeks(&[1]), vec![1, 2, 3, 4, 5, 6, 7]);
+        assert_eq!(days_from_weeks(&[1, 1]), vec![1, 2, 3, 4, 5, 6, 7]);
+        assert_eq!(days_from_weeks(&[0, 1]), vec![0, 1, 2, 3, 4, 5, 6, 7]);
+        assert_eq!(days_from_weeks(&[2]), vec![8, 9, 10, 11, 12, 13, 14]);
         assert_eq!(
-            days_from_weeks(&vec![1, 2]),
+            days_from_weeks(&[1, 2]),
             vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
         );
         assert_eq!(
-            days_from_weeks(&vec![36]),
+            days_from_weeks(&[36]),
             vec![246, 247, 248, 249, 250, 251, 252]
         );
-        assert_eq!(days_from_weeks(&vec![37]), vec![253, 254, 255]);
+        assert_eq!(days_from_weeks(&[37]), vec![253, 254, 255]);
     }
 }
