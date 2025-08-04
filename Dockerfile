@@ -1,7 +1,6 @@
 #
 # Build like this from within repo:
-#   git archive --format=tar --prefix=cellshift/ HEAD -o cellshift.tar
-#   docker build -t cellshift .
+#   docker build -t cellshift -f Dockerfile .
 # Then run like this:
 #   docker run -it cellshift
 #
@@ -36,13 +35,18 @@ RUN update-ca-certificates -y
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs --output /opt/rustup-init.sh 
 RUN sh /opt/rustup-init.sh -y
 
-# Install CellShift
+# Install CellShift from remote
 RUN mkdir -p /opt
-COPY cellshift.tar /opt/cellshift.tar
-WORKDIR /opt
-RUN tar xf cellshift.tar && rm -rf cellshift.tar
-ENV PATH "/root/.cargo/bin:${PATH}"
-RUN cargo install --path cellshift
+ENV PATH "/root/.cargo/bin:/opt/bin:${PATH}"
+RUN cargo install --root /opt/ --git https://github.com/robgjansen/cellshift.git
+
+# Install CellShift from local
+#RUN mkdir -p /opt
+#WORKDIR /opt
+#COPY cellshift.tar /opt/cellshift.tar
+#RUN tar xf cellshift.tar && rm -rf cellshift.tar
+#ENV PATH "/root/.cargo/bin:/opt/bin:${PATH}"
+#RUN cargo install --root /opt/ --path cellshift
 
 # Get a bash shell when the container starts
 CMD ["/bin/bash"]

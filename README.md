@@ -25,7 +25,11 @@ https://doi.org/10.5281/zenodo.10620519
  
 ## How to install CellShift
 
-Dependencies (tested on `debian:bookworm-slim`)
+You can install manually or use a container.
+
+### Manual installation
+
+Dependencies (tested on `debian:12-slim`)
 
     # baseline tools (cmake is needed to build some Rust crates)
     apt install -y clang curl cmake git xz-utils zstd
@@ -38,12 +42,22 @@ Easy install
 
     cargo install --git https://github.com/robgjansen/cellshift.git
 
-Or if you prefer to use [Apptainer](https://apptainer.org)
+### Container-based installation
+
+If you prefer to use [Docker](https://www.docker.com)
+
+    docker build -t cellshift -f Dockerfile .
+    docker run -it cellshift
+
+If you prefer to use [Apptainer](https://apptainer.org)
 
     apptainer build cellshift.sif apptainer.def
     apptainer shell --no-home cellshift.sif
 
 ## How to use CellShift
+
+> [!NOTE]  
+> These instructions assume you have downloaded the gtt23.hdf5 file linked above.
 
 > [!TIP]
 > Cell trace datasets can consume _a lot_ of storage space. If you are low on

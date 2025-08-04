@@ -1,11 +1,11 @@
 #
-# Build like this:
+# Build like this from within repo:
 #   apptainer build cellshift.sif apptainer.def
 # Then run like this:
 #   apptainer shell --no-home cellshift.sif
 #
 Bootstrap: docker
-From: debian:bookworm-slim
+From: debian:12-slim
 
 # Install software
 # https://docs.sylabs.io/guides/latest/user-guide/definition_files.html#post
